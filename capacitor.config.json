@@ -1,0 +1,8 @@
+{
+ "appId": "com.shadybusiness.game",
+ "appName": "Shady Business",
+ "webDir": "www",
+ "server": {
+  "androidScheme": "https"
+ }
+}
