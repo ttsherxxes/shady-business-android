@@ -116,7 +116,7 @@ function actions(){
   list.push([sprint?'SPRINT ✓':'SPRINT',()=>{sprint=!sprint;last=''}]);
   const key=list.map(a=>a[0]).join()+(held?.id||'');if(key!==last){last=key;$('acts').replaceChildren(...list.map(a=>btn(a[0],a[1])))}}
 const v=new T.Vector3(),want=new T.Vector3();let prev=performance.now();
-const ok=(x,z)=>z<5.6?Math.abs(x)<=6.6&&z>=-4.6:Math.abs(x)<=26&&z<=32;
+const ok=(x,z)=>z<5.6?Math.abs(x)<=6.6&&z>=-4.6:Math.abs(x)<=32&&z<=38;
 function loop(now){const dt=Math.min(.05,(now-prev)/1000),k=1-Math.exp(-12*dt);prev=now;clock+=dt;
   if(screen==='game'){
     const sp=(sprint?5.5:3.5)*dt,s=Math.sin(yaw),c=Math.cos(yaw),dx=(s*-jy-c*jx)*sp,dz=(c*-jy+s*jx)*sp;
@@ -232,7 +232,7 @@ R.render=(sc,cam)=>{const now=performance.now(),dt=Math.min(.05,(now-last)/1000)
   const o=screen==='game'&&S.offer,say=$('say'),tx=o?1.7:6.6,tz=o?3.4:0,dx=tx-npc.position.x,dz=tz-npc.position.z,far=Math.hypot(dx,dz);
   if(far>.05){const st=Math.min(far,2.6*dt);npc.position.x+=dx/far*st;npc.position.z+=dz/far*st;npc.rotation.y=Math.atan2(dx,dz)}else if(o)npc.rotation.y=-1.57;
   npc.visible=!!o||far>.1;doorOpen=npc.position.x>5&&npc.visible;say.style.display=o&&far<.3&&$('ui').style.display==='none'?'block':'none';
-  if(o)say.textContent=`${NAMES[o.item%4]}: “${LINES[o.item%4]} I’ll give you $${o.amount}.”`;
+  if(o)say.textContent=`${o.name||NAMES[o.item%4]}: “${o.line||LINES[o.item%4]} I’ll give you $${o.amount}.”`;
   animate(npc,dt,t)}
  door.rotation.y+=((doorOpen?1.4:0)-door.rotation.y)*Math.min(1,dt*6);
  for(const g of[hands,...folk.values()])animate(g,dt,t);
@@ -293,7 +293,7 @@ panel=(title,...kids)=>{
  op(title,...kids)};
 // menu
 const om=menu;menu=()=>{om();panel('SHADY BUSINESS',btn('PLAY',()=>enter(ls.code?{code:ls.code}:{create:true}),'on'),btn('MULTIPLAYER',play),btn('SETTINGS',settings),btn('CUSTOMIZE',custom),btn('HOW TO PLAY',()=>window.tutorial()),
- btn('CREDITS',()=>panel('Credits',text('Shady Business 2.0'),text('Built with Three.js and Socket.IO'),text('All sounds are generated in the game'),btn('Back',menu))));
+ btn('CREDITS',()=>panel('Credits',text('Shady Business 3.0'),text('Built with Three.js and Socket.IO'),text('All sounds are generated in the game'),btn('Back',menu))));
  if(window.NO_IO)toast('Multiplayer library not loaded: open the game from your server address')};
 // feedback, names, status
 const oa=apply;let prev;
@@ -329,7 +329,7 @@ menu();
 #load i::before{left:0;transform-origin:left;--a:-125deg}#load i::after{right:0;transform-origin:right;--a:125deg}@keyframes flap{30%,65%{transform:rotate(var(--a))}}
 #load em{position:absolute;margin-top:-190px;font-size:34px;font-style:normal;animation:pop3 2.4s infinite cubic-bezier(.3,1.5,.5,1)}@keyframes pop3{0%,20%,85%,100%{transform:translateY(60px) scale(0)}45%,62%{transform:translateY(0) rotate(360deg)}}
 </style>
-<div id="front"><div id="logo">SHADY<b>BUSINESS<em>2.0</em></b><small>Buy low. Sell high. Trust nobody.</small></div><div id="nav"></div><div id="coin"></div><div id="count"></div><button id="start"></button><div id="room"></div></div>
+<div id="front"><div id="logo">SHADY<b>BUSINESS<em>3.0</em></b><small>Buy low. Sell high. Trust nobody.</small></div><div id="nav"></div><div id="coin"></div><div id="count"></div><button id="start"></button><div id="room"></div></div>
 <script>
 (()=>{
 $('load')?.append(Object.assign(document.createElement('em'),{textContent:'📻'}));
@@ -380,7 +380,7 @@ const op0=person;person=c=>{const g=op0(c);face(g);return g};[hands,...folk.valu
 // panels with X
 const op=panel;panel=(title,...kids)=>{const u=$('ui');
  if(title.startsWith('Lobby ')){const h=u.querySelector('h1')?.textContent;if(!h||h.startsWith('JOINING'))u.style.display='none';return}
- if(title==='Settings'&&screen!=='game')kids.splice(-1,0,btn('Customize',custom),btn('Tutorial',()=>window.tutorial()),btn('Credits',()=>panel('Credits',text('Shady Business 2.0'),text('Built with Three.js and Socket.IO'),btn('Back',settings))));
+ if(title==='Settings'&&screen!=='game')kids.splice(-1,0,btn('Customize',custom),btn('Tutorial',()=>window.tutorial()),btn('Credits',()=>panel('Credits',text('Shady Business 3.0'),text('Built with Three.js and Socket.IO'),btn('Back',settings))));
  op(title,...kids);const back=[...u.querySelectorAll(':scope>button')].find(e=>/^(Back|Close)$/.test(e.textContent));
  if(back){back.style.display='none';const x=btn('✕',()=>{u.classList.add('bye');setTimeout(()=>{u.classList.remove('bye');tab='LOBBY';if(screen==='lobby'&&title!=='Credits')u.style.display='none';else back.onclick();nav()},180)},'x');u.append(x)}};
 // front menu
@@ -500,4 +500,148 @@ R.render=(sc,cam)=>{const t=performance.now()/1000,game=screen==='game';W.visibl
   (S.shop.board||[]).forEach((r,i)=>{const v=(i?'Memory: ':'Fastest: ')+(r.map(e=>`${e.n} ${e.score}${i?'':'ms'}`).join('  ')||'—');if(boards[i].v!==v){boards[i].v=v;boards[i](v)}})}
  render(sc,cam)};
 })();
-</script></body></html>
+</script><style>
+#more2{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:150px;display:flex;flex-direction:column;gap:8px;z-index:2}
+#more2 button{background:#3b2a22e6;color:#fff3dc;border:2px solid #d9a066;border-radius:26px;padding:12px 16px}
+#place{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);background:#2b201ccc;color:#ffcc45;border-radius:16px;padding:7px 16px;font-weight:800;z-index:2;display:none;pointer-events:none}
+#game3{position:fixed;inset:0;background:#2b201cee;z-index:9;display:grid;place-content:center;justify-items:center;gap:14px;color:#fff;text-align:center;padding:20px}
+#game3 .bar{width:min(420px,80vw);height:26px;background:#fff3;border-radius:13px;overflow:hidden;position:relative}
+#game3 .bar i{position:absolute;top:0;bottom:0;background:#6fd36f}
+#game3 .bar b{position:absolute;top:0;bottom:0;width:6px;background:#fff}
+</style><div id="more2"></div><div id="place"></div>
+<script>
+(()=>{
+// SHADY BUSINESS 3.0 layer: connected town locations, all gameplay server-validated via act()
+const W=new T.Group();scene.add(W);
+const b=(w,h,d,c,x,y,z,p=W)=>box(w,h,d,c,p,x,y,z),cy=(r,h,c,x,y,z,p=W,r2=r)=>mk(new T.CylinderGeometry(r,r2,h,14),c,p,x,y,z),orb=(r,c,x,y,z,p=W)=>mk(new T.SphereGeometry(r,10,8),c,p,x,y,z);
+function label(t,w,x,y,z,p=W){const c=document.createElement('canvas');c.width=512;c.height=128;const tex=new T.CanvasTexture(c);const set=v=>{const g=c.getContext('2d');g.fillStyle='#5a3520';g.fillRect(0,0,512,128);g.fillStyle='#ffd99a';g.textAlign='center';g.textBaseline='middle';g.font='bold 46px sans-serif';g.fillText(v,256,66,490);tex.needsUpdate=true};set(t);
+ const m=new T.Mesh(new T.PlaneGeometry(w,w/4),new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}));m.position.set(x,y,z);m.rotation.y=Math.PI;p.add(m);return set}
+function building(cx,cz,w,d,c,name,roof=0x8a4a3a){b(w,.05,d,0xc99a6e,cx,.01,cz);b(w,3.2,.25,c,cx,1.6,cz+d/2);b(w,3.2,.25,c,cx,1.6,cz-d/2);
+ for(const s of[-1,1])b(.25,1.7,d,c,cx+s*w/2,.85,cz);
+ const r=b(w+.7,.22,d+.7,roof,cx,3.45,cz);r.rotation.z=.0;
+ for(let i=-1;i<=1;i++){const win=b(1.1,1.1,.08,0xffd98a,cx+i*(w/3.2),1.7,cz+d/2+.14);win.material=new T.MeshBasicMaterial({color:0xffd98a})}
+ b(1.3,2.2,.1,0x5a3520,cx,1.1,cz+d/2+.1);label(name,Math.min(w,7),cx,3.95,cz+d/2+.2)}
+building(-16,28,10,7,0x7a4a8a,'VIRTUAL CASINO',0x4a2c5a);
+building(16,28,10,7,0xd9b48c,'AUCTION HOUSE',0x6b4a2f);
+building(24,16,7,8,0x9aa5a1,'DELIVERY GARAGE',0x55615e);
+building(-24,16,7,8,0xb08968,'STORAGE',0x6b4a2f);
+building(24,28,7,7,0xe8c9a0,'FURNITURE STORE',0x8a5c3d);
+building(-24,28,7,7,0x8fa987,'REPAIR WORKSHOP',0x4a5a44);
+// garage-sale stalls (south row)
+const gstalls=[0,1,2].map(v=>{const x=-6+v*6;b(2.6,.9,1.1,0x9c6b47,x,.45,29.6);for(const s of[-1.3,1.3])b(.1,2.5,.1,0x5a3520,x+s,1.25,30.1);
+ for(let i=0;i<6;i++)b(.5,.1,1.7,i%2?0xf3e3c6:[0xe8893f,0x86b9a0,0xe889a8][v],x-1.25+i*.5,2.55,29.8);
+ const n=person([0xc0704a,0x5b7a68,0x8a5c9a][v]);n.position.set(x,0,30.6);n.rotation.y=Math.PI;
+ return{n,set:label('…',2.4,x,3.05,29),key:''}});
+label('GARAGE SALES',4.5,0,4.1,30.6);
+label('TOWN CENTRE',3.4,0,3.2,12.2);
+// mission board + parcel + mystery crates + auction podium + casino machines
+b(1.8,1.3,.12,0x8a5c3d,0,1.35,12.4);for(let i=0;i<6;i++)b(.4,.45,.03,0xfff3dc,-.55+(i%3)*.55,1.55-(i>2)*.6,12.32);
+for(const[x,z]of[[-25,14],[-23,14],[-24,18.5]])b(.8,.8,.8,0xc9a06c,x,.4,z);
+label('MYSTERY $50',2.2,-24,2.2,13.8);
+for(const x of[-19,-16,-13]){b(1,1.8,.7,0x4a2c5a,x,.9,29.5);const s=b(.75,.6,.05,0x222222,x,1.35,29.12);s.material=new T.MeshBasicMaterial({color:0xffd23c})}
+b(2.2,.5,1.2,0x6b4a2f,16,.25,29.5);orb(.35,0xffc43d,16,.95,29.5);
+const auctionSign=label('…',4.6,16,2.6,28.8);
+// delivery van (position/driver come from server state)
+const van=new T.Group();W.add(van);
+{const q=(w,h,d,c,x,y,z)=>box(w,h,d,c,van,x,y,z);q(1.7,1.5,3.4,0xf3e3c6,0,1.05,0);q(1.74,.5,3.44,0xe8662f,0,.45,0);
+ q(1.5,.7,.08,0x86b9c8,0,1.35,1.72);label('SHADY DELIVERY',1.6,0,1.15,-1.73,van);
+ for(const x of[-.85,.85])for(const z of[-1.15,1.15]){const w=cy(.36,.22,0x2b201c,x,.36,z,van);w.rotation.z=Math.PI/2}}
+// extra arcade cabinets
+const cabs3=[[-20,'BASKETBALL',0xe8662f],[-12,'CLAW',0xe889a8],[-16,'RACING',0x3f6f9a]].map(([x,t,c])=>{
+ b(1.1,1.9,.8,c,x,.95,16.3);const s=b(.8,.55,.05,0x222222,x,1.35,15.88);s.material=new T.MeshBasicMaterial({color:0x6fe0c8});
+ label(t,1.35,x,2.15,15.88);return s});
+// trees + lamps for new districts
+for(const[x,z]of[[-28,22],[28,22],[-10,33],[10,33],[28,33],[-28,33]]){cy(.18,1.2,0x6b432b,x,.6,z);orb(.95,0x6f9148,x,1.9,z)}
+for(const x of[-22,-11,11,22]){cy(.07,2.8,0x2f2a2c,x,1.4,24.5);orb(.2,0xffd27a,x,2.9,24.5)}
+// ---- interaction helpers
+const near=(x,z,r)=>Math.hypot(pos.x-x,pos.z-z)<r;
+const actR=(type,d={})=>socket.timeout(5000).emit('act',{type,aid:Math.random().toString(36),...d},(e,r)=>{
+ if(e)toast('No answer from server');else if(r.error)toast(r.error);else if(r.result)toast(r.result)});
+function overlay(title){$('game3')?.remove();const o=document.createElement('div');o.id='game3';o.append(text(title),btn('✕',()=>o.remove()));document.body.append(o);return o}
+function timingGame(title,zone,cb){const o=overlay(title),bar=document.createElement('div');bar.className='bar';
+ const z=document.createElement('i');z.style.left=zone[0]+'%';z.style.width=(zone[1]-zone[0])+'%';const m=document.createElement('b');bar.append(z,m);o.append(bar);
+ let v=0,dir=1,over=false;const iv=setInterval(()=>{if(!o.isConnected)return clearInterval(iv);v+=dir*2.4;if(v>100||v<0)dir*=-1;m.style.left=v+'%'},16);
+ o.append(btn('TAP!',()=>{if(over)return;over=true;clearInterval(iv);cb(v>=zone[0]&&v<=zone[1],v,o)}))}
+let shots=0,hits=0;
+function basketball(){shots=0;hits=0;const round=()=>timingGame(`Basketball ${shots+1}/10 · scored ${hits}`,[42,58],(ok,v,o)=>{hits+=ok?1:0;shots++;o.remove();
+ if(shots<10)round();else{toast(`You scored ${hits}/10`);actR('arcade',{g:2,score:hits})}});round()}
+function claw(){timingGame('Claw machine: stop over the prize',[45,55],(ok,v,o)=>{o.remove();toast(ok?'You grabbed a prize!':'The claw missed');actR('arcade',{g:3,score:ok?1:0})})}
+function racing(){const o=overlay('Racing: tap LEFT and RIGHT alternately 20 times!');let n=0,last='',t0=performance.now();
+ const L=btn('◀ LEFT',()=>tap('L')),Rr=btn('RIGHT ▶',()=>tap('R'));o.append(L,Rr);
+ function tap(s){if(s===last)return;last=s;if(++n>=20){const ms=Math.round(performance.now()-t0);o.remove();toast('Finished in '+(ms/1000).toFixed(1)+'s');actR('arcade',{g:4,score:Math.max(4000,ms)})}}}
+function repairGame(){const o=overlay('Repair: tap the matching wire colours in pairs');const cols=['🔴','🔵','🟡'],order=[0,1,2,2,0,1];let first=null,donePairs=0;
+ const row=document.createElement('div');o.append(row);
+ order.forEach((c,i)=>{const e=btn(cols[c],()=>{e.disabled=true;if(first===null){first=[c,e];return}
+  if(first[0]===c){if(++donePairs===3){o.remove();toast('Wires fixed!');actR('repair')}}else{toast('Wrong wire — try again');o.remove();repairGame()}first=null});row.append(e)})}
+function casinoPanel(){const s=S.shop;panel('🎰 Virtual Casino',
+ text(`🎟 Fictional tokens: ${s.tokens??20} · 5 tokens per game · tokens can never be bought, cashed out or exchanged`),
+ text('Spin: 50% nothing · 30% win 5 · 15% win 10 · 5% win 25'),
+ btn('🎰 Spin (5 tokens)',()=>actR('casino',{game:'spin'}),'on'),
+ text('Prize wheel: 40% nothing · 35% win 5 · 20% win 12 · 5% win 30'),
+ btn('🎡 Prize wheel (5 tokens)',()=>actR('casino',{game:'wheel'})),
+ text('Dice: 45% win 6+ · 12% win 12 · 3% win 20'),
+ btn('🎲 Dice (5 tokens)',()=>actR('casino',{game:'dice'})),
+ btn('Close',()=>$('ui').style.display='none'))}
+function auctionPanel(){const a=S.auction;if(!a)return;const secs=Math.max(0,Math.round((a.ends-Date.now())/1000));
+ panel('🔨 Auction House',
+ text(`${S.cat[a.k][0]} · condition ${a.cond}%${a.rare?' · ★ LEGENDARY':''}`),
+ text(`Current bid $${a.price} · ${a.bidderName||'no bids yet'} · ends in ${secs}s`),
+ text('History: '+(a.history.map(h=>`${h.n} $${h.amount}`).join(' · ')||'—')),
+ btn(`Bid $${a.price+10}`,()=>actR('auctionBid'),'on'),
+ btn('Close',()=>$('ui').style.display='none'))}
+function missionPanel(){const m=S.shop.missions||{sold:0,repaired:0,delivered:0};
+ panel('📋 Daily missions',text(`Sell products ${m.sold}/3`),text(`Repair an item ${m.repaired}/1`),text(`Complete a delivery ${m.delivered}/1`),
+ text(m.claimed?'Claimed today ✓':'Reward: $150 + 5 tickets'),
+ btn('Claim reward',()=>actR('mission'),'on'),btn('Close',()=>$('ui').style.display='none'))}
+const PLACES=[[0,0,'🏪 Second-hand shop',7],[-16,16,'🕹️ Arcade',7],[16,16,'🏠 Your house',7],[0,22,'🧺 Flea market',8],
+ [-16,28,'🎰 Virtual casino',7],[16,28,'🔨 Auction house',7],[0,29,'🏷️ Garage sales',8],[24,16,'🚐 Delivery garage',6],
+ [-24,16,'📦 Storage warehouse',6],[24,28,'🛋️ Furniture store',6],[-24,28,'🔧 Repair workshop',6],[0,15.5,'⛲ Town centre',5]];
+function list3(){const l=[];if(screen!=='game'||!S)return l;const meP=S.players.find(p=>p.id===me);
+ if(near(-16,28,3.4))l.push(['🎰 CASINO',casinoPanel]);
+ if(near(16,28,3.4))l.push(['🔨 AUCTION',auctionPanel]);
+ (S.garage||[]).forEach((o,v)=>{if(!o.sold&&near(-6+v*6,29,2.4)){l.push([`BUY ${S.cat[o.k][0]} $${o.price}`,()=>actR('garage',{v})]);
+   if(!o.haggled)l.push(['HAGGLE',()=>actR('garage',{v,haggle:true})])}});
+ if(near(-24,16,3))l.push(['📦 MYSTERY BOX $50',()=>panel('Mystery box',text('25% damaged (0%) · 45% worn (34%) · 20% good (68%) · 10% LEGENDARY (100%)'),
+   btn('Buy for $50',()=>actR('mystery'),'on'),btn('Close',()=>$('ui').style.display='none'))]);
+ if(near(24,28,3))l.push(['🛋️ FURNITURE',()=>{const NAMES=['Sofa','Bed','Table','Floor lamp','TV','Plant','Arcade trophy'],PRICE=['$60','$80','$40','$25','$70','$15','5 tickets'];
+   panel('Furniture store',...NAMES.map((n,k)=>btn(`${n} · ${PRICE[k]}`,()=>actR('home',{op:'buy',k,snap:true}))),btn('Close',()=>$('ui').style.display='none'))}]);
+ if(near(0,13.6,3))l.push(['📋 MISSIONS',missionPanel]);
+ if(near(24,16,3.4)&&!meP?.delivery)l.push(['🚐 TAKE DELIVERY',()=>actR('delivery')]);
+ if(meP?.delivery&&near(meP.delivery.x,meP.delivery.z,2.8))l.push(['📦 DELIVER PARCEL',()=>actR('delivery')]);
+ const v=S.vehicle;if(v){if(v.driver===me)l.push(['🅿️ PARK VAN',()=>actR('vehicle',{op:'exit'})]);
+   else if(!v.driver&&near(v.x,v.z,3))l.push(['🚐 DRIVE VAN',()=>actR('vehicle',{op:'enter'})])}
+ if(near(-20,15,2))l.push(['🏀 BASKETBALL',basketball]);
+ if(near(-12,15,2))l.push(['🧸 CLAW MACHINE',claw]);
+ if(near(-16,15,2))l.push(['🏎️ RACING',racing]);
+ if(near(6,3,2.4))l.push(['🔧 REPAIR GAME',repairGame]);
+ if(near(-6,-3,2.5))l.push([`⬆️ SHOP LV ${(S.shop.level||1)+1} $${(S.shop.level||1)*250}`,()=>actR('upgrade',{what:'level'})]);
+ l.push(['😀 EMOTE',()=>panel('Emotes',...['👋','😂','🎉','💪','🕺'].map(e=>btn(e,()=>{actR('emote',{e});$('ui').style.display='none'})),btn('Close',()=>$('ui').style.display='none'))]);
+ return l}
+let key3='',lastEmote='';
+socket.on('pos',m=>{if(m.vehicle&&S?.vehicle)Object.assign(S.vehicle,m.vehicle)});
+const render3=R.render.bind(R);
+R.render=(sc,cam)=>{const t=performance.now()/1000,game=screen==='game';W.visible=game;
+ gstalls.forEach(s=>s.n.visible=game);
+ const l=list3(),k=l.map(a=>a[0]).join();if(k!==key3){key3=k;$('more2').replaceChildren(...l.map(a=>btn(a[0],a[1])))}
+ const place=$('place');place.style.display=game?'block':'none';
+ if(game){const p=PLACES.find(([x,z,,r])=>Math.hypot(pos.x-x,pos.z-z)<r);
+  const day=S?S.time:.3,icon=day<.45?'☀️':day<.6?'🌇':'🌙';
+  place.textContent=`${icon} ${p?p[2]:'🌳 Shady Town'} · 🪙 $${S?.shop.money??0} · 🎟 ${S?.shop.tickets||0} · 🎰 ${S?.shop.tokens??20} · Lv ${S?.shop.level||1}`;
+  // day/night (server-synchronized S.time: 0..1 over 10 minutes)
+  if(pos.z>=5.6&&S){const d=S.time,night=d>.62||d<.05?1:d>.5?(d-.5)/.12:0;
+   sun.intensity=.75-night*.5;sun.color.setHSL(.09, .8, .72-night*.25);
+   scene.background=new T.Color().setHSL(.62-night*.05,.55,.78-night*.52)}}
+ if(S?.vehicle){van.position.x+=(S.vehicle.x-van.position.x)*.25;van.position.z+=(S.vehicle.z-van.position.z)*.25;
+  van.rotation.y+=(S.vehicle.yaw-van.rotation.y)*.25;van.position.y=Math.abs(Math.sin(t*9))*.02}
+ if(S?.auction){const a=S.auction,v=`${S.cat[a.k][0]} $${a.price} · ${Math.max(0,Math.round((a.ends-Date.now())/1000))}s`;
+  if(auctionSign.v!==v){auctionSign.v=v;auctionSign(v)}}
+ if(S){gstalls.forEach((s,v)=>{const o=S.garage?.[v];if(!o)return;const kk=[o.k,o.price,o.sold].join();
+   if(kk!==s.key){s.key=kk;s.set(o.sold?'SOLD':`${S.cat[o.k][0]} ${o.cond}% $${o.price}`)}
+   if(game)window.animate(s.n,.016,t+v)});
+  const em=S.players.filter(p=>p.emote&&Date.now()-p.emote.at<4000).map(p=>p.name+' '+p.emote.e).join(' ');
+  if(em&&em!==lastEmote){lastEmote=em;toast(em)}}
+ cabs3.forEach((c,i)=>c.material.color.setHSL((t*.12+i*.35)%1,.6,.65));
+ render3(sc,cam)};
+})();
+</script>
+</body></html>
